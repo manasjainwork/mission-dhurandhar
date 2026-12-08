@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Dhurandhar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Mission Dhurandhar</h1>
+    <p class="tagline"><span>NO MATTER WHAT.</span> <span>KAISE BHI KARKE.</span> <span>JEETNA HI HAI. 💀</span></p>
+  </header>
+
+  <nav>
+    <button data-view="regular" class="active">🎯 Regular Goals</button>
+    <button data-view="long">🏔️ Long Term Goals</button>
+    <button data-view="dashboard">📊 Dashboard</button>
+  </nav>
+
+  <main>
+    <section id="goals">
+      <div class="bar">
+        <h2 id="goalsTitle">Regular Goals</h2>
+        <button id="addBtn" class="add">+ Add Target</button>
+      </div>
+
+      <form id="form" class="card hidden">
+        <label class="wide">Target<input id="fTarget" required placeholder="Apna target likho"></label>
+        <label>Start Date<input id="fStart" type="date" required></label>
+        <label>End Date<input id="fEnd" type="date" required></label>
+        <label>Rating (0-10)<input id="fRating" type="number" min="0" max="10" step="0.01" placeholder="Baad mein bhi de sakte ho"></label>
+        <div class="actions">
+          <button type="submit" class="add">Save</button>
+          <button type="button" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>SR. NO.</th><th>TARGET</th><th>START DATE</th><th>END DATE</th>
+              <th>RATING (0-10)</th><th>RUNNING AVG</th><th>COMMAND CENTER (REMARKS)</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty">Abhi koi target nahi. "+ Add Target" dabao. 🔥</p>
+      </div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="stats">
+        <div class="stat yellow"><small>REGULAR AVG</small><b id="sRegular"></b></div>
+        <div class="stat lime"><small>LONG TERM AVG</small><b id="sLong"></b></div>
+        <div class="stat orange"><small>OVERALL AVG</small><b id="sOverall"></b></div>
+        <div class="stat" id="zoneCard"><small>CURRENT ZONE</small><b id="sZone"></b></div>
+        <div class="stat blue"><small>PERFECT 10s</small><b id="sTens"></b></div>
+        <div class="stat pink"><small>GREEN ZONE RATE</small><b id="sRate"></b></div>
+        <div class="stat dark"><small>TARGETS COMPLETED</small><b id="sDone"></b></div>
+      </div>
+
+      <div class="card">
+        <h3>Progress Graph</h3>
+        <div class="filters">
+          <button data-filter="all" class="active">Overall</button>
+          <button data-filter="regular">Regular</button>
+          <button data-filter="long">Long Term</button>
+        </div>
+        <canvas id="progress"></canvas>
+        <p class="legend"><i class="l1"></i>Running avg <i class="l2"></i>Rating <i class="l3"></i>9.5 line</p>
+      </div>
+
+      <div class="grid">
+        <div class="card"><h3>Average Compare</h3><div id="compare"></div></div>
+        <div class="card"><h3>Green vs Red</h3><div id="donut"><span id="donutText"></span></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Made by <strong>Manas Jain Lodha</strong></footer>
+  <script src="script.js"></script>
+</body>
+</html>
