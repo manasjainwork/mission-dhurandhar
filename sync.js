@@ -14,7 +14,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
   const set = (k, v) => localStorage.setItem(k, v);
   let changes = 0;
   let queue = Promise.resolve();
-  let pattern = ''; // sirf memory mein, har baar draw karna hoga
+  let locked = true;
 
   const localSave = save;
   save = () => {
@@ -25,12 +25,51 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
   };
 
   async function call(body) {
-    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ pattern, ...body }) });
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ token: get('mdToken') || undefined, ...body }) });
     const out = await res.json();
+    if (out.error === 'logout') {
+      loggedOut();
+      throw new Error('Logout ho gaya');
+    }
     if (out.error === 'pattern') throw new Error('Galat pattern');
     if (out.error === 'locked') throw new Error('Bahut galat try. 15 minute baad aao');
     return out;
   }
+
+  // ---- Logout ----
+  function loggedOut() {
+    localStorage.removeItem('mdToken');
+    // jo data Sheet mein pahunch chuka hai use is device se hata do
+    if (!get('mdDirty')) {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem('mdRev');
+    }
+    location.reload();
+  }
+
+  const logoutBtn = document.createElement('button');
+  logoutBtn.textContent = '🚪 Logout (sab devices)';
+  logoutBtn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9';
+  logoutBtn.onclick = async () => {
+    if (!confirm('Har device se logout karna hai?')) return;
+    queueSync();
+    await queue; // pehle bacha hua data Sheet mein bhejo
+    if (get('mdDirty') && !confirm('Kuch changes Sheet mein save nahi hue. Phir bhi logout karein?')) return;
+    try {
+      await call({ action: 'logout' });
+      loggedOut();
+    } catch (e) {
+      alert('Logout nahi hua: ' + e.message);
+    }
+  };
+  document.body.append(logoutBtn);
+
+  // dusre device se logout hua ya nahi, ye check karta rehta hai
+  const check = () => {
+    if (!locked && !document.hidden) call({ action: 'check' }).catch(e => console.warn(e));
+  };
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', check);
 
   // ---- Pattern lock ----
   function lockScreen() {
@@ -92,21 +131,31 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
       }
       busy = true;
       msg.textContent = '⏳ Check ho raha hai...';
-      pattern = drawn;
       try {
-        await call({ action: setup ? 'setup' : 'load' });
-        box.remove();
-        page.forEach(el => el.inert = false);
-        queueSync();
+        const out = await call({ action: setup ? 'setup' : 'login', pattern: drawn });
+        if (!out.token) throw new Error('Script ka naya version deploy karo');
+        set('mdToken', out.token);
+        unlock();
       } catch (e) {
         msg.textContent = '❌ ' + e.message;
         busy = false;
       }
     };
 
+    function unlock() {
+      locked = false;
+      box.remove();
+      page.forEach(el => el.inert = false);
+      queueSync();
+    }
+
     async function start() {
       msg.textContent = '⏳ Connecting...';
       try {
+        if (get('mdToken')) {
+          await call({ action: 'check' });
+          return unlock();
+        }
         const out = await call({ action: 'status' });
         if (typeof out.hasPattern !== 'boolean') throw new Error('Purana script');
         setup = !out.hasPattern;
@@ -114,7 +163,11 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
         msg.textContent = setup ? 'Naya pattern draw karo (kam se kam 4 dots)' : 'Apna pattern draw karo';
       } catch (e) {
         console.warn(e);
-        msg.textContent = '⚠️ Script se connect nahi hua. Page reload karo.';
+        msg.textContent = '⚠️ Script se connect nahi hua. Internet aur deployment check karo. ';
+        const retry = document.createElement('button');
+        retry.textContent = '🔄 Dobara try karo';
+        retry.onclick = start;
+        msg.append(document.createElement('br'), retry);
       }
     }
     start();
