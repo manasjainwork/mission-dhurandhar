@@ -1,5 +1,5 @@
 // Google Sheet sync. Neeche apna Apps Script web app URL paste karo.
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2qFEZRpb7T-_GAgdcE9_sUdYR8cKJ31qqVIRqXVprlr-t11uk/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzioify_2FdDch4zX1YzSO1txlWd_DaDiWujo2iyQJRFoi_5JuGj70Ln-sK_qUEVicK/exec';
 
 (() => {
   if (!SCRIPT_URL.startsWith('https://')) return;
