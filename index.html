@@ -17,6 +17,7 @@
     <button data-view="regular" class="active">🎯 Regular Goals</button>
     <button data-view="long">🏔️ Long Term Goals</button>
     <button data-view="dashboard">📊 Dashboard</button>
+    <button data-view="constitution">📜 Constitution</button>
   </nav>
 
   <main>
@@ -78,10 +79,21 @@
         <div class="card"><h3>Green vs Red</h3><div id="donut"><span id="donutText"></span></div></div>
       </div>
     </section>
+    <section id="constitution" class="hidden">
+      <div class="bar"><h2>📜 Constitution</h2></div>
+      <div class="card">
+        <p>Jo likhoge wo <strong>date ke saath lock</strong> ho jayega. Website se kabhi edit ya delete nahi hoga.</p>
+        <textarea id="cText" rows="4" maxlength="5000" placeholder="Naya article likho. Enter = lock, Shift+Enter = nayi line"></textarea>
+        <div class="actions"><button id="cLock" class="add" type="button">🔒 Lock Article</button><span id="cStatus"></span></div>
+      </div>
+      <div id="articles"></div>
+      <p id="cEmpty" class="hidden">Abhi koi article nahi.</p>
+    </section>
   </main>
 
   <footer>Made by <strong>Manas Jain Lodha</strong></footer>
   <script src="script.js"></script>
   <script src="sync.js"></script>
+  <script src="constitution.js"></script>
 </body>
 </html>
