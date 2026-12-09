@@ -31,8 +31,9 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
       loggedOut();
       throw new Error('Logout ho gaya');
     }
-    if (out.error === 'pattern') throw new Error('Galat pattern');
+    if (out.error === 'wrong') throw new Error('Galat username ya password');
     if (out.error === 'locked') throw new Error('Bahut galat try. 15 minute baad aao');
+    if (out.error === 'notset') throw new Error('Apps Script mein USERNAME aur PASSWORD set nahi hai');
     return out;
   }
 
@@ -71,76 +72,22 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
   setInterval(check, 30000);
   document.addEventListener('visibilitychange', check);
 
-  // ---- Pattern lock ----
+  // ---- Login screen ----
   function lockScreen() {
     const page = document.querySelectorAll('header, nav, main, footer');
     page.forEach(el => el.inert = true);
     const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;inset:0;z-index:100;background:#171512;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:16px';
-    const dots = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ x: 50 + (i % 3) * 100, y: 50 + Math.floor(i / 3) * 100 }));
-    box.innerHTML = '<h2>🔒 Mission Dhurandhar</h2><p></p><svg viewBox="0 0 300 300" style="width:min(300px,85vw);touch-action:none;cursor:pointer">' +
-      '<polyline fill="none" stroke="#ff5a36" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-      dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="16" fill="#fff"/>`).join('') + '</svg>';
+    box.style.cssText = 'position:fixed;inset:0;z-index:100;background:#171512;display:grid;place-items:center;padding:16px;overflow:auto';
+    box.innerHTML = '<form class="card" style="display:flex;flex-direction:column;width:min(360px,100%);margin:0">' +
+      '<h2>🔒 Mission Dhurandhar</h2>' +
+      '<label>Username<input name="username" autocomplete="username" required></label>' +
+      '<label>Password<input name="password" type="password" autocomplete="current-password" required></label>' +
+      '<button class="add">Login</button><p role="status"></p></form>';
     document.body.append(box);
 
+    const form = box.querySelector('form');
     const msg = box.querySelector('p');
-    const svg = box.querySelector('svg');
-    const line = box.querySelector('polyline');
-    const circles = box.querySelectorAll('circle');
-    let path = [], drawing = false, busy = true, setup = false, first = '';
-
-    const clear = () => {
-      path = [];
-      line.setAttribute('points', '');
-      circles.forEach(c => c.setAttribute('fill', '#fff'));
-    };
-
-    function move(e) {
-      const r = svg.getBoundingClientRect();
-      const x = (e.clientX - r.left) * 300 / r.width, y = (e.clientY - r.top) * 300 / r.height;
-      const i = dots.findIndex(d => Math.hypot(d.x - x, d.y - y) < 35);
-      if (i >= 0 && !path.includes(i)) {
-        path.push(i);
-        circles[i].setAttribute('fill', '#ffc43d');
-      }
-      line.setAttribute('points', path.map(i => `${dots[i].x},${dots[i].y}`).join(' '));
-    }
-
-    svg.onpointerdown = e => {
-      if (busy) return;
-      clear();
-      drawing = true;
-      svg.setPointerCapture(e.pointerId);
-      move(e);
-    };
-    svg.onpointermove = e => { if (drawing) move(e); };
-    svg.onpointercancel = () => { drawing = false; clear(); };
-    svg.onpointerup = async () => {
-      if (!drawing) return;
-      drawing = false;
-      const drawn = path.join('');
-      clear();
-      if (drawn.length < 4) return msg.textContent = 'Kam se kam 4 dots jodo';
-      if (setup && !first) {
-        first = drawn;
-        return msg.textContent = 'Confirm karne ke liye wahi pattern dobara draw karo';
-      }
-      if (setup && drawn !== first) {
-        first = '';
-        return msg.textContent = 'Match nahi hua. Naya pattern phir se draw karo';
-      }
-      busy = true;
-      msg.textContent = '⏳ Check ho raha hai...';
-      try {
-        const out = await call({ action: setup ? 'setup' : 'login', pattern: drawn });
-        if (!out.token) throw new Error('Script ka naya version deploy karo');
-        set('mdToken', out.token);
-        unlock();
-      } catch (e) {
-        msg.textContent = '❌ ' + e.message;
-        busy = false;
-      }
-    };
+    const btn = box.querySelector('button');
 
     function unlock() {
       locked = false;
@@ -149,28 +96,34 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9zP1Hn2Ba3g5iDN2q
       queueSync();
     }
 
-    async function start() {
-      msg.textContent = '⏳ Connecting...';
+    const explain = e => e instanceof TypeError || e instanceof SyntaxError
+      ? '⚠️ Script se connect nahi hua. Deployment mein "Who has access: Anyone" check karo.'
+      : '❌ ' + e.message;
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+      btn.disabled = true;
+      msg.textContent = '⏳ Check ho raha hai...';
       try {
-        if (get('mdToken')) {
-          await call({ action: 'check' });
-          return unlock();
-        }
-        const out = await call({ action: 'status' });
-        if (typeof out.hasPattern !== 'boolean') throw new Error('Purana script');
-        setup = !out.hasPattern;
-        busy = false;
-        msg.textContent = setup ? 'Naya pattern draw karo (kam se kam 4 dots)' : 'Apna pattern draw karo';
-      } catch (e) {
-        console.warn(e);
-        msg.textContent = '⚠️ Script se connect nahi hua. Internet aur deployment check karo. ';
-        const retry = document.createElement('button');
-        retry.textContent = '🔄 Dobara try karo';
-        retry.onclick = start;
-        msg.append(document.createElement('br'), retry);
+        const out = await call({
+          action: 'login',
+          username: form.elements.username.value.trim(),
+          password: form.elements.password.value
+        });
+        if (!out.token) throw new Error('Apps Script ka naya version deploy karo');
+        set('mdToken', out.token);
+        unlock();
+      } catch (err) {
+        msg.textContent = explain(err);
+        btn.disabled = false;
       }
+    };
+
+    // pehle se logged in device
+    if (get('mdToken')) {
+      msg.textContent = '⏳ Connecting...';
+      call({ action: 'check' }).then(unlock).catch(err => msg.textContent = explain(err));
     }
-    start();
   }
 
   function apply(out) {
