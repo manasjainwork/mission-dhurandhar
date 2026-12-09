@@ -65,5 +65,16 @@ canvas { width: 100%; height: 340px; display: block; }
 .fill { height: 100%; }
 #donut { width: 200px; height: 200px; margin: 16px auto; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; }
 #donutText { width: 130px; height: 130px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); display: grid; place-items: center; text-align: center; font-weight: 800; white-space: pre-line; }
+textarea { width: 100%; font: inherit; padding: 12px; margin: 12px 0; border: 2px solid var(--ink); border-radius: 12px; resize: vertical; }
+#constitution .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.article-head { font-weight: 800; margin-bottom: 8px; }
+.article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#cEmpty { text-align: center; }
 footer { text-align: center; padding: 18px; margin-top: 24px; background: var(--ink); color: #fff; }
 footer strong { color: var(--yellow); }
+
+.preamble { margin: 14px 0 22px; padding: 16px; border: 2px solid var(--ink); border-radius: 18px; background: var(--lime); font-weight: 600; line-height: 1.5; }
+.article { margin-bottom: 18px; padding: 14px 18px; border: 2px solid var(--ink); border-radius: 18px; background: #fff; }
+.article h3 { background: var(--yellow); display: inline-block; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 99px; margin-bottom: 10px; }
+.article li { margin: 6px 0 6px 22px; line-height: 1.5; }
+.signed { text-align: right; font-size: 1.6rem; font-weight: 900; margin-top: 12px; }

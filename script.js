@@ -246,11 +246,13 @@ function drawGraph() {
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
-  const dash = b.dataset.view === 'dashboard';
-  $('goals').classList.toggle('hidden', dash);
+  const v = b.dataset.view, dash = v === 'dashboard';
+  $('goals').classList.toggle('hidden', dash || v === 'constitution');
   $('dashboard').classList.toggle('hidden', !dash);
+  $('constitution').classList.toggle('hidden', v !== 'constitution');
   closeForm();
   if (dash) renderDashboard();
+  else if (v === 'constitution') document.dispatchEvent(new Event('md-constitution'));
   else {
     view = b.dataset.view;
     $('goalsTitle').textContent = view === 'long' ? 'Long Term Goals' : 'Regular Goals';
