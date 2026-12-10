@@ -25,6 +25,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzioify_2FdDch4zX1Yz
   };
 
   async function call(body) {
+      window.mdCall = call;
     const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ token: get('mdToken') || undefined, ...body }) });
     const out = await res.json();
     if (out.error === 'logout') {
@@ -89,10 +90,11 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzioify_2FdDch4zX1Yz
     const msg = box.querySelector('p');
     const btn = box.querySelector('button');
 
-    function unlock() {
+       function unlock() {
       locked = false;
       box.remove();
       page.forEach(el => el.inert = false);
+      document.dispatchEvent(new Event('md-unlocked'));
       queueSync();
     }
 
